@@ -1,0 +1,325 @@
+// Prisma Schema for Charity Platform
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USER MODELS ====================
+
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  password      String
+  firstName     String
+  lastName      String
+  phone         String?
+  isAnonymous   Boolean     @default(false)
+  isVerified    Boolean     @default(false)
+  walletAddress String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  donations     Donation[]
+  transactions  Transaction[]
+  testimonials  Testimonial[]
+
+  @@map("users")
+}
+
+model Admin {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  password      String
+  firstName     String
+  lastName      String
+  role          Role        @default(ADMIN)
+  permissions   String[]
+  lastLogin     DateTime?
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  reports       Report[]
+  updates       Update[]
+
+  @@map("admins")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+  VIEWER
+}
+
+// ==================== CAMPAIGN MODELS ====================
+
+model Campaign {
+  id              String            @id @default(cuid())
+  title           String
+  slug            String            @unique
+  description     String            @db.Text
+  shortDescription String?
+  goal            Float
+  raised          Float             @default(0)
+  currency        String            @default("USD")
+  status          CampaignStatus    @default(ACTIVE)
+  featured        Boolean           @default(false)
+  category        String
+  startDate       DateTime
+  endDate         DateTime?
+  heroImage       String?
+  images          String[]
+  location        String?
+  organizer       String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  donations       Donation[]
+  updates         Update[]
+  donationPhotos  DonationPhoto[]
+  milestones      Milestone[]
+
+  @@map("campaigns")
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  campaignId  String
+  title       String
+  description String
+  amount      Float
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("milestones")
+}
+
+model Update {
+  id          String    @id @default(cuid())
+  campaignId  String
+  adminId     String
+  title       String
+  content     String    @db.Text
+  imageUrl    String?
+  isPublic    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  admin       Admin     @relation(fields: [adminId], references: [id])
+
+  @@map("updates")
+}
+
+// ==================== DONATION MODELS ====================
+
+model Donation {
+  id              String            @id @default(cuid())
+  userId          String?
+  campaignId      String
+  amount          Float
+  currency        String            @default("USD")
+  paymentMethod   PaymentMethod
+  status          DonationStatus    @default(PENDING)
+  isAnonymous     Boolean           @default(false)
+  isRecurring     Boolean           @default(false)
+  recurringInterval String?
+  transactionId  String?
+  proofImage      String?
+  message         String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  user            User?             @relation(fields: [userId], references: [id])
+  campaign        Campaign          @relation(fields: [campaignId], references: [id])
+  transaction     Transaction?
+
+  @@map("donations")
+}
+
+enum DonationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  STRIPE
+  PAYPAL
+  CASH_APP
+  BITCOIN
+  ETHEREUM
+  BANK_TRANSFER
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  userId          String
+  donationId      String            @unique
+  type            TransactionType
+  amount          Float
+  currency        String            @default("USD")
+  paymentMethod   PaymentMethod
+  status          TransactionStatus @default(PENDING)
+  stripePaymentId String?
+  paypalOrderId   String?
+  cryptoTxHash    String?
+  walletAddress   String?
+  metadata        Json?
+  completedAt    DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  user            User              @relation(fields: [userId], references: [id])
+  donation        Donation          @relation(fields: [donationId], references: [id])
+
+  @@map("transactions")
+}
+
+enum TransactionType {
+  DONATION
+  REFUND
+  WITHDRAWAL
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+// ==================== FINANCIAL MODELS ====================
+
+model Report {
+  id            String      @id @default(cuid())
+  title         String
+  type          ReportType
+  description   String      @db.Text
+  fileUrl       String
+  fiscalYear    Int?
+  quarter       Int?
+  amount        Float?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  admin         Admin       @relation(fields: [adminId], references: [id])
+
+  @@map("reports")
+}
+
+enum ReportType {
+  ANNUAL
+  QUARTERLY
+  FINANCIAL
+  IMPACT
+  AUDIT
+}
+
+model Wallet {
+  id            String      @id @default(cuid())
+  type          CryptoType
+  address       String      @unique
+  network       String      @default("mainnet")
+  balance       Float       @default(0)
+  isActive      Boolean     @default(true)
+  qrCode        String?
+  lastSync      DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@map("wallets")
+}
+
+enum CryptoType {
+  BITCOIN
+  ETHEREUM
+}
+
+// ==================== CONTENT MODELS ====================
+
+model Testimonial {
+  id          String    @id @default(cuid())
+  userId      String?
+  name        String
+  role        String?
+  company     String?
+  content     String    @db.Text
+  imageUrl    String?
+  rating      Int       @default(5)
+  isApproved  Boolean   @default(false)
+  isFeatured  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@map("testimonials")
+}
+
+model BoardMember {
+  id          String    @id @default(cuid())
+  name        String
+  title       String
+  bio         String    @db.Text
+  photo       String
+  order       Int       @default(0)
+  linkedin    String?
+  twitter     String?
+  email       String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("board_members")
+}
+
+model DonationPhoto {
+  id          String    @id @default(cuid())
+  campaignId  String
+  image       String
+  description String?
+  caption     String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("donation_photos")
+}
+
+model SiteSettings {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  value       String    @db.Text
+  type        String    @default("string")
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("site_settings")
+}
+
+model ImpactStat {
+  id          String    @id @default(cuid())
+  label       String
+  value       Float
+  icon        String?
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("impact_stats")
+}

@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+/* Theme: Luxury Black & Gold */
+.theme-luxury {
+  --background: 0 0% 100%;
+  --foreground: 45 100% 2%;
+  --card: 45 100% 2%;
+  --card-foreground: 45 100% 98%;
+  --popover: 45 100% 2%;
+  --popover-foreground: 45 100% 98%;
+  --primary: 45 100% 50%;
+  --primary-foreground: 45 100% 2%;
+  --secondary: 45 30% 10%;
+  --secondary-foreground: 45 100% 98%;
+  --muted: 45 20% 15%;
+  --muted-foreground: 45 10% 60%;
+  --accent: 45 100% 50%;
+  --accent-foreground: 45 100% 2%;
+  --destructive: 0 100% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 45 30% 30%;
+  --input: 45 30% 30%;
+  --ring: 45 100% 50%;
+}
+
+/* Theme: Dark Tech Futuristic */
+.theme-tech {
+  --background: 220 100% 4%;
+  --foreground: 180 100% 50%;
+  --card: 220 100% 8%;
+  --card-foreground: 180 100% 50%;
+  --popover: 220 100% 8%;
+  --popover-foreground: 180 100% 50%;
+  --primary: 180 100% 50%;
+  --primary-foreground: 220 100% 4%;
+  --secondary: 280 100% 20%;
+  --secondary-foreground: 180 100% 80%;
+  --muted: 220 100% 10%;
+  --muted-foreground: 180 100% 40%;
+  --accent: 160 100% 50%;
+  --accent-foreground: 220 100% 4%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 180 100% 20%;
+  --input: 180 100% 20%;
+  --ring: 180 100% 50%;
+}
+
+/* Theme: Crypto-Native */
+.theme-crypto {
+  --background: 40 100% 3%;
+  --foreground: 50 100% 60%;
+  --card: 40 100% 8%;
+  --card-foreground: 50 100% 60%;
+  --popover: 40 100% 8%;
+  --popover-foreground: 50 100% 60%;
+  --primary: 50 100% 50%;
+  --primary-foreground: 40 100% 3%;
+  --secondary: 280 80% 20%;
+  --secondary-foreground: 50 100% 80%;
+  --muted: 40 100% 12%;
+  --muted-foreground: 50 100% 40%;
+  --accent: 300 100% 50%;
+  --accent-foreground: 40 100% 3%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 50 100% 20%;
+  --input: 50 100% 20%;
+  --ring: 50 100% 50%;
+}
+
+/* Theme: Conversion-Optimized */
+.theme-conversion {
+  --background: 0 0% 100%;
+  --foreground: 142 76% 36%;
+  --card: 0 0% 100%;
+  --card-foreground: 142 76% 36%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 142 76% 36%;
+  --primary: 142 76% 36%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 142 40% 90%;
+  --secondary-foreground: 142 76% 36%;
+  --muted: 142 20% 95%;
+  --muted-foreground: 142 10% 40%;
+  --accent: 25 95% 55%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 142 20% 80%;
+  --input: 142 20% 80%;
+  --ring: 142 76% 36%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
