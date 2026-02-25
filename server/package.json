@@ -4,12 +4,8 @@
   "description": "Backend API for charity platform",
   "main": "server.js",
   "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
-    "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push",
-    "prisma:seed": "node prisma/seed.js"
-  },
+  "start": "npx prisma generate && npx prisma db push && node server.js"
+},
   "dependencies": {
     "@prisma/client": "^5.10.0",
     "bcryptjs": "^2.4.3",
@@ -38,5 +34,9 @@
   },
   "prisma": {
     "seed": "node prisma/seed.js"
-  }
+  },
+
+  "engines": {
+  "node": "20.x"
+}
 }
