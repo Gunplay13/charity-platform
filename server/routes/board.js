@@ -38,7 +38,7 @@ const upload = multer({
   },
 });
 
-// Get all board members (public)
+// Get all board members (public - only active)
 router.get('/', async (req, res) => {
   try {
     const boardMembers = await prisma.boardMember.findMany({
@@ -49,6 +49,20 @@ router.get('/', async (req, res) => {
     res.json({ success: true, data: boardMembers });
   } catch (error) {
     console.error('Get board members error:', error);
+    res.status(500).json({ error: 'Failed to fetch board members' });
+  }
+});
+
+// Get all board members (admin - includes inactive)
+router.get('/admin/all', adminAuth, requireRole('ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+  try {
+    const boardMembers = await prisma.boardMember.findMany({
+      orderBy: { order: 'asc' },
+    });
+
+    res.json({ success: true, data: boardMembers });
+  } catch (error) {
+    console.error('Get all board members error:', error);
     res.status(500).json({ error: 'Failed to fetch board members' });
   }
 });

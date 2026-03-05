@@ -73,6 +73,8 @@ export const donationsApi = {
 export const paymentsApi = {
   createStripeIntent: (data: any) => api.post('/payments/stripe/create-payment-intent', data),
   getStripeConfig: () => api.get('/payments/stripe/config'),
+  createStripeCheckoutSession: (data: any) => api.post('/payments/stripe/create-checkout-session', data),
+  verifyStripeSession: (sessionId: string) => api.get('/payments/stripe/verify-session', { params: { sessionId } }),
   createPayPalOrder: (data: any) => api.post('/payments/paypal/create-order', data),
   capturePayPalOrder: (data: any) => api.post('/payments/paypal/capture-order', data),
   getCryptoPaymentDetails: (params: any) => api.get('/payments/crypto/payment-details', { params }),
@@ -123,6 +125,7 @@ export const testimonialsApi = {
 // Board
 export const boardApi = {
   getAll: () => api.get('/board'),
+  getAllAdmin: () => api.get('/board/admin/all'),
   getById: (id: string) => api.get(`/board/${id}`),
   create: (formData: any) => api.post('/board', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

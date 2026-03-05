@@ -51,41 +51,77 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-background to-secondary/10">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/20 rounded-full blur-3xl" />
+      {/* Hero Section - with padding-top for fixed navbar */}
+      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden pt-20 md:pt-0">
+        {/* Background Image with Parallax/Zoom Effect */}
+        <motion.div 
+          className="absolute inset-0 z-0"
+          initial={{ scale: 1.1 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 10, repeat: Infinity, repeatType: "reverse" }}
+        >
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center" />
+          {/* Dark Overlay for Text Readability */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/70" />
+        </motion.div>
+
+        {/* Decorative Elements */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-green-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
         
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
-              Making a{' '}
-              <span className="text-primary">Difference</span>
-              <br />
-              Together
+            <motion.span 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="inline-block px-4 py-2 bg-green-600/20 border border-green-500/30 rounded-full text-green-300 text-sm font-medium mb-6"
+            >
+              Together We Can Make a Difference
+            </motion.span>
+            
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-white drop-shadow-lg">
+              Bringing Hope to{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-300">
+                Those in Need
+              </span>
             </h1>
-            <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
-              Join thousands of donors who are transforming lives around the world. 
-              Every contribution, no matter the size, creates lasting change.
+            <p className="mt-6 text-xl text-gray-200 max-w-2xl mx-auto leading-relaxed">
+              Join thousands of compassionate donors who are transforming lives around the world. 
+              Every contribution, no matter the size, creates lasting change in communities.
             </p>
+            
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/donate">
-                <Button size="lg" className="gap-2 text-lg px-8">
-                  <Heart className="h-5 w-5" />
-                  Donate Now
-                </Button>
-              </Link>
-              <Link href="/campaigns">
-                <Button size="lg" variant="outline" className="text-lg px-8">
-                  View Campaigns
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Link href="/donate">
+                  <Button size="lg" className="gap-2 text-lg px-8 bg-green-600 hover:bg-green-700 border-0 shadow-lg shadow-green-600/30">
+                    <Heart className="h-5 w-5" />
+                    Donate Now
+                  </Button>
+                </Link>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Link href="/about">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="text-lg px-8 bg-white/10 hover:bg-white/20 border-white/30 text-white backdrop-blur-sm"
+                  >
+                    Learn More
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+              </motion.div>
             </div>
           </motion.div>
 
@@ -93,7 +129,7 @@ export default function HomePage() {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
             className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8"
           >
             {[
@@ -102,16 +138,38 @@ export default function HomePage() {
               { icon: Heart, label: 'Active Donors', value: '10,000+' },
               { icon: Award, label: 'Projects Completed', value: '250+' },
             ].map((stat, index) => (
-              <div key={index} className="flex flex-col items-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                  <stat.icon className="h-7 w-7 text-primary" />
+              <motion.div 
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + index * 0.1 }}
+                className="flex flex-col items-center"
+              >
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
+                  <stat.icon className="h-7 w-7 text-green-400" />
                 </div>
-                <div className="mt-4 text-3xl font-bold">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
+                <div className="mt-4 text-3xl font-bold text-white">{stat.value}</div>
+                <div className="text-sm text-gray-300">{stat.label}</div>
+              </motion.div>
             ))}
           </motion.div>
         </div>
+
+        {/* Scroll Indicator */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        >
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2"
+          >
+            <div className="w-1 h-2 bg-white/50 rounded-full" />
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* Mission Section */}
@@ -221,6 +279,122 @@ export default function HomePage() {
                 </Card>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Proof of Impact - Premium Graphics Section */}
+      <section className="py-20 bg-gradient-to-b from-white to-green-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="inline-block px-4 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium mb-4">
+              Our Impact in Action
+            </span>
+            <h2 className="text-3xl md:text-4xl font-bold">Proof of Impact</h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
+              See the real change your donations create. Every photo tells a story of hope, dignity, and transformation.
+            </p>
+          </div>
+
+          {/* Featured Impact Grid - Premium Masonry Style */}
+          <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-4 h-[600px]">
+            {/* Large Left - Water Project */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true }}
+              className="md:col-span-2 md:row-span-2 relative rounded-2xl overflow-hidden group cursor-pointer"
+            >
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1538300342682-cf57afb97285?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6">
+                <span className="inline-block px-3 py-1 bg-green-500 text-white text-xs font-medium rounded-full mb-2">Water Project</span>
+                <h3 className="text-2xl font-bold text-white">Clean Water for 500+ Families</h3>
+                <p className="text-gray-200 mt-2">New borehole well providing safe drinking water in rural community</p>
+              </div>
+            </motion.div>
+
+            {/* Top Right - Education */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              viewport={{ once: true }}
+              className="relative rounded-2xl overflow-hidden group cursor-pointer"
+            >
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80')] bg-cover bg-center group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <span className="inline-block px-2 py-1 bg-blue-500 text-white text-xs font-medium rounded-full mb-1">Education</span>
+                <h3 className="text-lg font-bold text-white">School Supplies</h3>
+              </div>
+            </motion.div>
+
+            {/* Middle Right - Healthcare */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              viewport={{ once: true }}
+              className="relative rounded-2xl overflow-hidden group cursor-pointer"
+            >
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80')] bg-cover bg-center group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <span className="inline-block px-2 py-1 bg-red-500 text-white text-xs font-medium rounded-full mb-1">Healthcare</span>
+                <h3 className="text-lg font-bold text-white">Medical Camp</h3>
+              </div>
+            </motion.div>
+
+            {/* Bottom Right - Community */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              viewport={{ once: true }}
+              className="relative rounded-2xl overflow-hidden group cursor-pointer"
+            >
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1559027615-cd4628902d4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80')] bg-cover bg-center group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <span className="inline-block px-2 py-1 bg-purple-500 text-white text-xs font-medium rounded-full mb-1">Community</span>
+                <h3 className="text-lg font-bold text-white">Food Distribution</h3>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Impact Stats with Icons */}
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+            {[
+              { number: '150+', label: 'Water Projects', icon: '💧' },
+              { number: '50K+', label: 'Books Distributed', icon: '📚' },
+              { number: '200+', label: 'Medical Camps', icon: '🏥' },
+              { number: '1M+', label: 'Meals Served', icon: '🍲' },
+            ].map((stat, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className="text-center p-6 bg-white rounded-2xl shadow-lg"
+              >
+                <div className="text-4xl mb-2">{stat.icon}</div>
+                <div className="text-3xl font-bold text-green-600">{stat.number}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* View More Link */}
+          <div className="text-center mt-12">
+            <Link href="/transparency">
+              <Button variant="outline" size="lg" className="gap-2">
+                See Full Impact Report
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

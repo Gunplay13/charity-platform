@@ -55,6 +55,133 @@ router.get('/stripe/config', (req, res) => {
   });
 });
 
+// Create Stripe Checkout session (no auth required)
+router.post('/stripe/create-checkout-session', async (req, res) => {
+  try {
+    const { amount, campaignId, campaignTitle, isGeneralFund } = req.body;
+
+    // Validate amount
+    const donationAmount = parseFloat(amount);
+    if (!donationAmount || donationAmount < 1) {
+      return res.status(400).json({ error: 'Invalid donation amount' });
+    }
+
+    // Get the client URL from environment
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+
+    // Create Stripe Checkout session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: isGeneralFund ? 'General Fund Donation' : `Donation: ${campaignTitle || 'Campaign'}`,
+              description: isGeneralFund 
+                ? 'Support our mission with a general donation'
+                : `Donation to support ${campaignTitle || 'our campaign'}`,
+            },
+            unit_amount: Math.round(donationAmount * 100), // Convert to cents
+          },
+          quantity: 1,
+        },
+      ],
+      mode: 'payment',
+      success_url: `${clientUrl}/success?session_id={CHECKOUT_SESSION_ID}&amount=${donationAmount}`,
+      cancel_url: `${clientUrl}/cancel`,
+      metadata: {
+        campaignId: campaignId || 'general-fund',
+        isGeneralFund: isGeneralFund ? 'true' : 'false',
+      },
+    });
+
+    res.json({
+      success: true,
+      data: {
+        sessionId: session.id,
+        url: session.url,
+      },
+    });
+  } catch (error) {
+    console.error('Create Stripe Checkout session error:', error);
+    res.status(500).json({ error: 'Failed to create checkout session' });
+  }
+});
+
+// Verify Stripe Checkout session
+router.get('/stripe/verify-session', async (req, res) => {
+  try {
+    const { sessionId } = req.query;
+
+    if (!sessionId) {
+      return res.status(400).json({ error: 'Session ID is required' });
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    if (session.payment_status === 'paid') {
+      // Record the donation in the database
+      const amount = session.amount_total / 100; // Convert from cents
+      const campaignId = session.metadata?.campaignId || 'general-fund';
+      const isGeneralFund = session.metadata?.isGeneralFund === 'true';
+
+      // Try to find a campaign if not general fund
+      let targetCampaignId = campaignId;
+      if (!isGeneralFund && campaignId !== 'general-fund') {
+        const campaign = await prisma.campaign.findUnique({
+          where: { id: campaignId },
+        });
+        if (!campaign) {
+          // Fall back to general fund if campaign not found
+          targetCampaignId = 'general-fund';
+        }
+      }
+
+      // Create donation record
+      await prisma.donation.create({
+        data: {
+          campaignId: targetCampaignId,
+          amount: amount,
+          currency: 'USD',
+          paymentMethod: 'STRIPE',
+          status: 'COMPLETED',
+          isAnonymous: false,
+          transactionId: session.payment_intent,
+        },
+      });
+
+      // Update campaign raised amount if not general fund
+      if (!isGeneralFund && targetCampaignId !== 'general-fund') {
+        await prisma.campaign.update({
+          where: { id: targetCampaignId },
+          data: { raised: { increment: amount } },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          verified: true,
+          amount: amount,
+          campaignId: targetCampaignId,
+        },
+      });
+    } else {
+      res.json({
+        success: true,
+        data: {
+          verified: false,
+          status: session.payment_status,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Verify Stripe session error:', error);
+    res.status(500).json({ error: 'Failed to verify session' });
+  }
+});
+
 // Create PayPal order
 router.post('/paypal/create-order', async (req, res) => {
   try {

@@ -214,8 +214,10 @@ model Report {
   fiscalYear    Int?
   quarter       Int?
   amount        Float?
+  adminId       String
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+
   admin         Admin       @relation(fields: [adminId], references: [id])
 
   @@map("reports")
